@@ -1,20 +1,36 @@
+# docker-compose.yml -- db + web
 services:
   db:
     image: mysql:latest
     container_name: ctf_db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootdevpass                              # local dev only -- change/rotate for prod
+      MYSQL_ROOT_PASSWORD: rootdevpass              # local dev only -- change/rotate for prod
       MYSQL_DATABASE: ctf
-      MYSQL_USER: ctf_app                                           # the app's DB user
-      MYSQL_PASSWORD: devpassword                                   # local dev only
-      CTF_FLAG: "CyberPaw{n33dl3_pull3d_fr0m_th3_h4yst4ck_c9d21e}"  # real flag -- override at deploy, keep out of git
+      MYSQL_USER: ctf_app                           # the app's DB user
+      MYSQL_PASSWORD: devpassword                   # local dev only
+      CTF_FLAG: "CyberPaw{n33dl3_pull3d_fr0m_th3_h4yst4ck_c9d21e}"   # real flag -- override at deploy, keep out of git
     ports:
-      - "3306:3306"                                                 # so DBeaver can connect to localhost:3306
+      - "3306:3306"                                 # so DBeaver can connect to localhost:3306
     volumes:
-      - ./init:/docker-entrypoint-initdb.d                          # *.sql and *.sh here run on first boot
+      - ./init:/docker-entrypoint-initdb.d          # *.sql and *.sh here run on first boot
       - ctf_data:/var/lib/mysql
- 
+
+  web:
+    build: .                                        # uses ./Dockerfile (PHP 8.3 + pdo_mysql)
+    container_name: ctf_web
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db                                   # the service name above, NOT localhost
+      DB_NAME: ctf
+      DB_USER: ctf_app
+      DB_PASS: devpassword
+    ports:
+      - "8080:80"                                   # play the challenge at http://localhost:8080
+    volumes:
+      - ./app:/var/www/html                         # live-edit PHP without rebuilding
+
 volumes:
   ctf_data:
- 

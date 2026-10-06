@@ -1,0 +1,20 @@
+services:
+  db:
+    image: mysql:latest
+    container_name: ctf_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootdevpass                              # local dev only -- change/rotate for prod
+      MYSQL_DATABASE: ctf
+      MYSQL_USER: ctf_app                                           # the app's DB user
+      MYSQL_PASSWORD: devpassword                                   # local dev only
+      CTF_FLAG: "CyberPaw{n33dl3_pull3d_fr0m_th3_h4yst4ck_c9d21e}"  # real flag -- override at deploy, keep out of git
+    ports:
+      - "3306:3306"                                                 # so DBeaver can connect to localhost:3306
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d                          # *.sql and *.sh here run on first boot
+      - ctf_data:/var/lib/mysql
+ 
+volumes:
+  ctf_data:
+ 
